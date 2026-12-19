@@ -1,0 +1,74 @@
+
+<!-- GLOWCARE AI BEAUTY ASSISTANT -->
+<div class="gc-ai-section">
+  <button class="gc-ai-toggle" (click)="showAI = !showAI">
+    ✨ GlowCare AI Assistant
+  </button>
+
+  <div class="gc-ai-box" *ngIf="showAI">
+    <h2>Beauty Assistant 💗</h2>
+    <p>Ask me anything about skincare and beauty!</p>
+
+    <input
+      type="text"
+      [(ngModel)]="aiQuestion"
+      placeholder="Ask your skincare question..."
+      (keyup.enter)="askAI()"
+    />
+
+    <button class="gc-ai-ask" (click)="askAI()">
+      Ask AI ✨
+    </button>
+
+    <div class="gc-ai-answer" *ngIf="aiAnswer">
+      {{ aiAnswer }}
+    </div>
+
+    <button class="gc-ai-close" (click)="showAI = false">
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- GLOWCARE AI BEAUTY ASSISTANT -->
+<div class="gc-ai-section">
+
+  <button
+    type="button"
+    class="gc-ai-toggle"
+    (click)="showAI = !showAI">
+    ✨ GlowCare AI Assistant
+  </button>
+
+  <div class="gc-ai-box" *ngIf="showAI">
+
+    <h2>Beauty Assistant 💗</h2>
+    <p>Ask me anything about skincare and beauty!</p>
+
+    <input
+      type="text"
+      [(ngModel)]="aiQuestion"
+      placeholder="Ask your skincare question..."
+      (keyup.enter)="askAI()"
+    />
+
+    <button
+      type="button"
+      class="gc-ai-ask"
+      (click)="askAI()">
+      Ask AI ✨
+    </button>
+
+    <div class="gc-ai-answer" *ngIf="aiAnswer">
+      {{ aiAnswer }}
+    </div>
+
+    <button
+      type="button"
+      class="gc-ai-close"
+      (click)="showAI = false">
+      Close
+    </button>
+
+  </div>
+</div>

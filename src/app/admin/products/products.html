@@ -1,0 +1,142 @@
+
+<div class="products-page">
+
+  <h2>Products Management</h2>
+  <p>Add, edit, delete products and manage stock quantity.</p>
+
+  <div class="product-form">
+
+    <h3>{{ editingId !== null ? 'Edit Product' : 'Add New Product' }}</h3>
+
+    <label>Product Name</label>
+    <input
+      type="text"
+      [(ngModel)]="productName"
+      placeholder="Enter product name">
+
+    <label>Category</label>
+    <select [(ngModel)]="newProduct.category">
+      <option value="Skincare">Skincare</option>
+      <option value="Haircare">Haircare</option>
+      <option value="Makeup">Makeup</option>
+      <option value="Bodycare">Bodycare</option>
+    </select>
+
+    <label>Price</label>
+    <input
+      type="number"
+      [(ngModel)]="productPrice"
+      placeholder="Enter price">
+
+    <label>Old Price</label>
+    <input
+      type="number"
+      [(ngModel)]="newProduct.oldPrice"
+      placeholder="Enter old price">
+
+    <label>Stock Quantity</label>
+    <input
+      type="number"
+      [(ngModel)]="newProduct.stock"
+      min="0"
+      step="1"
+      placeholder="Enter available stock">
+
+    <p class="stock-help">
+      Enter 0 if the product is out of stock.
+    </p>
+
+    <label>Image URL</label>
+    <input
+      type="text"
+      [(ngModel)]="newProduct.image"
+      placeholder="Paste image URL">
+
+    <label>Description</label>
+    <textarea
+      [(ngModel)]="newProduct.description"
+      placeholder="Enter product description">
+    </textarea>
+
+    <div class="form-buttons">
+
+      <button type="button" (click)="addProduct()">
+        {{ editingId !== null ? 'Update Product' : 'Add Product' }}
+      </button>
+
+      @if (editingId !== null) {
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      }
+
+    </div>
+  </div>
+
+  <div class="product-list">
+
+    <h3>All Products ({{ products.length }})</h3>
+
+    @if (products.length === 0) {
+      <p class="empty-message">No products added yet.</p>
+    }
+
+    <div class="product-grid">
+
+      @for (product of products; track product.id) {
+
+        <div class="product-card">
+
+          @if (product.image) {
+            <img [src]="product.image" [alt]="product.name">
+          }
+
+          <h4>{{ product.name }}</h4>
+
+          <p>{{ product.category }}</p>
+
+          <strong>₹{{ product.price }}</strong>
+
+          @if (product.oldPrice > product.price) {
+            <p>Old Price: ₹{{ product.oldPrice }}</p>
+          }
+
+          <div class="stock-info">
+
+            <strong>Available Stock: {{ product.stock }}</strong>
+
+            @if (product.stock === 0) {
+              <span class="out-of-stock">Out of Stock</span>
+            } @else if (product.stock <= 5) {
+              <span class="low-stock">Low Stock</span>
+            } @else {
+              <span class="in-stock">In Stock</span>
+            }
+
+          </div>
+
+          <p>{{ product.description }}</p>
+
+          <div class="card-buttons">
+            <button type="button" (click)="editProduct(product)">
+              Edit
+            </button>
+
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="deleteProduct(product.id)">
+              Delete
+            </button>
+          </div>
+
+        </div>
+      }
+
+    </div>
+  </div>
+
+</div>

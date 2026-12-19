@@ -1,0 +1,389 @@
+
+<div class="checkout-page">
+
+  <div class="checkout-header">
+    <h1>✿ GlowCare</h1>
+    <p>Complete Your Order</p>
+    <span>✨ A beautiful shopping experience, just for you.</span>
+  </div>
+
+  @if (!orderPlaced) {
+
+    <div class="checkout-container">
+
+      <!-- DELIVERY FORM -->
+      <div class="checkout-form">
+
+        <h2>Delivery Details</h2>
+
+        <p class="section-description">
+          Please enter your details for safe and secure delivery.
+        </p>
+
+        <form (ngSubmit)="placeOrder()">
+
+          <label>Full Name</label>
+          <input
+            type="text"
+            name="customerName"
+            [(ngModel)]="customerName"
+            placeholder="Enter your full name"
+            required>
+
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Enter your email"
+            required>
+
+          <label>Mobile Number</label>
+          <input
+            type="tel"
+            name="phone"
+            [(ngModel)]="phone"
+            placeholder="10-digit mobile number"
+            maxlength="10"
+            required>
+
+          <label>Delivery Address</label>
+          <textarea
+            name="address"
+            [(ngModel)]="address"
+            placeholder="House number, street, area..."
+            required></textarea>
+
+          <div class="checkout-row">
+
+            <div>
+              <label>City</label>
+              <input
+                type="text"
+                name="city"
+                [(ngModel)]="city"
+                placeholder="City"
+                required>
+            </div>
+
+            <div>
+              <label>State</label>
+              <input
+                type="text"
+                name="state"
+                [(ngModel)]="state"
+                placeholder="State"
+                required>
+            </div>
+
+          </div>
+
+          <label>PIN Code</label>
+          <input
+            type="text"
+            name="pincode"
+            [(ngModel)]="pincode"
+            placeholder="6-digit PIN code"
+            maxlength="6"
+            required>
+
+          <!-- PAYMENT METHODS -->
+          <div class="payment-section">
+
+            <h2>Payment Method</h2>
+
+            <p class="section-description">
+              Choose your preferred payment option.
+            </p>
+
+            <!-- COD -->
+            <label
+              class="payment-option"
+              [class.selected-payment]="paymentMethod === 'COD'">
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="COD"
+                [(ngModel)]="paymentMethod">
+
+              <span>
+                <strong>💵 Cash on Delivery</strong>
+                <small>Pay when your order arrives.</small>
+              </span>
+
+            </label>
+
+            <!-- DEMO ONLINE PAYMENT -->
+            <label
+              class="payment-option"
+              [class.selected-payment]="paymentMethod === 'DEMO'">
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="DEMO"
+                [(ngModel)]="paymentMethod">
+
+              <span>
+                <strong>💳 Online Payment</strong>
+                <small>Try GlowCare Demo Payment.</small>
+              </span>
+
+            </label>
+
+            @if (paymentMethod === 'DEMO') {
+              <div class="secure-payment-note">
+                🔒 Demo Payment Mode – No real money will be charged.
+              </div>
+            } @else {
+              <div class="secure-payment-note">
+                ✨ Cash payment when your order arrives.
+              </div>
+            }
+
+          </div>
+
+          <!-- CHECKOUT MESSAGE -->
+          @if (message) {
+            <div class="checkout-message">
+              {{ message }}
+            </div>
+          }
+
+          <!-- PLACE ORDER BUTTON -->
+          <button
+            class="place-order-btn"
+            type="submit"
+            [disabled]="isProcessingPayment || orderPlaced">
+
+            @if (isProcessingPayment) {
+              Processing...
+            } @else if (paymentMethod === 'DEMO') {
+              Pay ₹{{ finalAmount }} Now →
+            } @else {
+              Place Order →
+            }
+
+          </button>
+
+          <p class="checkout-security">
+            🔐 Your checkout details are handled securely.
+          </p>
+
+        </form>
+
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="order-summary">
+
+        <h2>Order Summary</h2>
+
+        @if (orderProducts.length > 0) {
+
+          @for (item of orderProducts; track item.id) {
+
+            <div class="summary-product">
+
+              <div>
+                <strong>{{ item.name }}</strong>
+                <p>Quantity: {{ item.quantity }}</p>
+              </div>
+
+              <strong>
+                ₹{{ item.price * item.quantity }}
+              </strong>
+
+            </div>
+
+          }
+
+          <div class="summary-total">
+            <span>Subtotal</span>
+            <strong>₹{{ totalAmount }}</strong>
+          </div>
+
+          <!-- COUPON SECTION -->
+          <div class="coupon-section">
+
+            <h3>🎟️ Apply Coupon Code</h3>
+
+            <p>Get exciting discounts on your order!</p>
+
+            @if (!appliedCoupon) {
+
+              <div class="coupon-input">
+
+                <input
+                  type="text"
+                  name="couponCode"
+                  [(ngModel)]="couponCode"
+                  placeholder="Enter coupon code">
+
+                <button
+                  type="button"
+                  (click)="applyCoupon()">
+                  Apply
+                </button>
+
+              </div>
+
+            } @else {
+
+              <div class="applied-coupon">
+
+                <span>
+                  ✓ {{ appliedCoupon.code }} Applied
+                </span>
+
+                <button
+                  type="button"
+                  (click)="removeCoupon()">
+                  Remove
+                </button>
+
+              </div>
+
+            }
+
+            @if (couponMessage) {
+
+              <p
+                class="coupon-message"
+                [class.coupon-success]="appliedCoupon"
+                [class.coupon-error]="!appliedCoupon">
+
+                {{ couponMessage }}
+
+              </p>
+
+            }
+
+            <div class="available-coupons">
+
+              <p>Available Offers:</p>
+
+              <span>GLOW10 - 10% OFF</span>
+              <span>GLOW20 - 20% OFF</span>
+
+            </div>
+
+          </div>
+
+          <div class="summary-total discount-row">
+            <span>Discount</span>
+            <strong>- ₹{{ discountAmount }}</strong>
+          </div>
+
+          <div class="summary-total final-total">
+            <span>Final Amount</span>
+            <strong>₹{{ finalAmount }}</strong>
+          </div>
+
+          <div class="summary-benefit">
+            ✨ Thank you for choosing GlowCare!
+          </div>
+
+        } @else {
+
+          <p>Your cart is empty.</p>
+
+        }
+
+      </div>
+
+    </div>
+
+  } @else {
+
+    <!-- ORDER SUCCESS -->
+    <div class="order-success">
+
+      <div class="success-icon">✓</div>
+
+      <span class="success-eyebrow">
+        GLOWCARE ORDER CONFIRMATION
+      </span>
+
+      <h2>Order Placed Successfully!</h2>
+
+      <p>Thank you for shopping with GlowCare. 💗</p>
+
+      <div class="success-details">
+
+        <p>
+          Order ID:
+          <strong>{{ orderId }}</strong>
+        </p>
+
+        <p>
+          Payment Method:
+          <strong>
+            {{ paymentMethod === 'DEMO'
+              ? 'Online Payment (Demo)'
+              : 'Cash on Delivery' }}
+          </strong>
+        </p>
+
+        <p>
+          Subtotal:
+          <strong>₹{{ totalAmount }}</strong>
+        </p>
+
+        <p>
+          Discount:
+          <strong>₹{{ discountAmount }}</strong>
+        </p>
+
+        <p>
+          Total Amount:
+          <strong>₹{{ finalAmount }}</strong>
+        </p>
+
+        <p>
+          Payment Status:
+          <strong>
+            {{ paymentMethod === 'DEMO'
+              ? 'Demo Payment Successful'
+              : 'Cash on Delivery' }}
+          </strong>
+        </p>
+
+        <p>
+          Order Status:
+          <strong>Order Placed</strong>
+        </p>
+
+      </div>
+
+      <!-- EMAIL STATUS -->
+      <div class="email-status">
+
+        <p>📧 Email Confirmation</p>
+
+        @if (message.includes('Sending confirmation email')) {
+
+          <p>Sending order confirmation email...</p>
+
+        } @else if (message.includes('email sent')) {
+
+          <p>✓ {{ message }}</p>
+
+        } @else {
+
+          <p>⚠️ {{ message }}</p>
+
+        }
+
+      </div>
+
+      <p class="success-note">
+        Your order details have been saved in this browser.
+      </p>
+
+    </div>
+
+  }
+
+</div>

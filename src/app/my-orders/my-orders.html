@@ -1,0 +1,282 @@
+
+<div class="orders-container">
+
+  <div class="orders-header">
+    <span class="orders-eyebrow">YOUR GLOWCARE PURCHASES</span>
+    <h2>My Orders</h2>
+    <p>Track your orders and view your purchase details.</p>
+  </div>
+
+  @if (orders.length > 0) {
+
+    <div class="orders-list">
+
+      @for (order of orders; track order.orderId) {
+
+        <div class="order-card">
+
+          <!-- ORDER HEADER -->
+          <div class="order-top">
+            <div>
+              <h3>Order #{{ order.orderId }}</h3>
+              <p>{{ order.orderDate }}</p>
+            </div>
+
+            <span
+              class="order-status"
+              [class.cancelled-status]="order.status === 'Cancelled'">
+              {{ order.status }}
+            </span>
+          </div>
+
+          <!-- ORDER TRACKING -->
+          <div class="tracking-section">
+
+            <h4>📦 Track Your Order</h4>
+
+            <p class="tracking-description">
+              {{ getStatusDescription(order.status) }}
+            </p>
+
+            @if (order.status !== 'Cancelled') {
+
+              <div class="tracking-timeline">
+
+                @for (step of trackingSteps; track step; let i = $index) {
+
+                  <div
+                    class="tracking-step"
+                    [class.completed]="i <= getStatusIndex(order.status)"
+                    [class.current]="i === getStatusIndex(order.status)">
+
+                    <div class="tracking-circle">
+
+                      @if (i < getStatusIndex(order.status)) {
+                        ✓
+                      } @else if (i === getStatusIndex(order.status)) {
+                        ●
+                      } @else {
+                        {{ i + 1 }}
+                      }
+
+                    </div>
+
+                    <span>{{ step }}</span>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <div class="tracking-progress">
+                <div
+                  class="tracking-progress-fill"
+                  [style.width.%]="(getStatusIndex(order.status) / 3) * 100">
+                </div>
+              </div>
+
+              @if (order.status !== 'Delivered') {
+
+                <button
+                  class="demo-tracking-btn"
+                  (click)="updateDemoStatus(order)">
+                  Update Demo Status →
+                </button>
+
+              } @else {
+
+                <p class="delivered-message">
+                  🎉 Your order has been delivered!
+                </p>
+
+              }
+
+              <p class="demo-note">
+                Demo tracking: button click chesthe next status ki move avutundi.
+              </p>
+
+            } @else {
+
+              <div class="cancelled-message">
+                ❌ This order has been cancelled.
+                Product stock has been restored.
+              </div>
+
+            }
+
+          </div>
+
+          <!-- RETURN REQUEST & REFUND STATUS -->
+          @if (order.status === 'Delivered') {
+
+            <div class="return-section">
+
+              <h4>↩️ Return & Refund</h4>
+
+              @if (getReturnRequest(order); as returnRequest) {
+
+                <div class="return-request-details">
+
+                  <p>
+                    <strong>Return Status:</strong>
+                    <span
+                      class="return-status"
+                      [class.return-approved]="returnRequest.status === 'Approved' || returnRequest.status === 'Refunded'"
+                      [class.return-rejected]="returnRequest.status === 'Rejected'">
+                      {{ returnRequest.status }}
+                    </span>
+                  </p>
+
+                  <p>
+                    <strong>Return Reason:</strong>
+                    {{ returnRequest.reason }}
+                  </p>
+
+                  <p>
+                    <strong>Refund Amount:</strong>
+                    ₹{{ returnRequest.refundAmount }}
+                  </p>
+
+                  @if (returnRequest.status === 'Pending') {
+                    <p class="return-info">
+                      ⏳ Your return request is waiting for admin approval.
+                    </p>
+                  }
+
+                  @if (returnRequest.status === 'Approved') {
+                    <p class="return-info">
+                      ✅ Your return request has been approved.
+                      Refund is pending.
+                    </p>
+                  }
+
+                  @if (returnRequest.status === 'Rejected') {
+                    <p class="return-info">
+                      ❌ Your return request has been rejected.
+                    </p>
+                  }
+
+                  @if (returnRequest.status === 'Refunded') {
+                    <p class="return-info">
+                      🎉 Your refund has been marked as completed.
+                    </p>
+                  }
+
+                </div>
+
+              } @else {
+
+                <p>
+                  Not satisfied with your purchase? You can request a return.
+                </p>
+
+                <button
+                  class="return-request-btn"
+                  (click)="requestReturn(order)">
+                  ↩️ Request Return
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+          <!-- PRODUCTS -->
+          <div class="order-products">
+
+            <h4>🛍 Products</h4>
+
+            @for (product of order.products; track $index) {
+
+              <div class="product-row">
+                <span>{{ product.name }}</span>
+                <span>
+                  ₹{{ product.price }} × {{ product.quantity }}
+                </span>
+              </div>
+
+            }
+
+          </div>
+
+          <!-- DELIVERY DETAILS -->
+          <div class="order-details">
+
+            <h4>📍 Delivery Details</h4>
+
+            <p>
+              <strong>Name:</strong>
+              {{ order.customerName }}
+            </p>
+
+            <p>
+              <strong>Email:</strong>
+              {{ order.email }}
+            </p>
+
+            <p>
+              <strong>Phone:</strong>
+              {{ order.phone }}
+            </p>
+
+            <p>
+              <strong>Address:</strong>
+              {{ order.address }}, {{ order.city }},
+              {{ order.state }} - {{ order.pincode }}
+            </p>
+
+            <p>
+              <strong>Payment:</strong>
+              {{ order.paymentMethod }}
+            </p>
+
+          </div>
+
+          <!-- TOTAL -->
+          <div class="order-total">
+            <span>Total Amount</span>
+            <strong>₹{{ order.totalAmount }}</strong>
+          </div>
+
+          <!-- CANCEL ORDER BUTTON -->
+          @if (canCancelOrder(order)) {
+
+            <div class="cancel-order-section">
+
+              <button
+                class="cancel-order-btn"
+                (click)="cancelOrder(order)">
+                ✕ Cancel Order
+              </button>
+
+              <p>
+                You can cancel this order before it is shipped.
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-orders">
+
+      <div class="empty-icon">📦</div>
+
+      <h3>No Orders Found</h3>
+
+      <p>{{ message }}</p>
+
+    </div>
+
+  }
+
+</div>

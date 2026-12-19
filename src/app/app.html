@@ -1,0 +1,1040 @@
+
+<div class="announcement" [hidden]="showAdmin || selectedProduct">
+  ✨ Welcome to {{ websiteName }} – Your Beauty, Our Priority ✨
+</div>
+
+<header class="navbar" [hidden]="showAdmin || selectedProduct">
+  <a class="logo" href="#home">✿ {{ websiteName }}</a>
+
+  <nav class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Shop</a>
+    <a href="#about">About Us</a>
+  </nav>
+
+  <div class="nav-actions">
+    @if (currentUser) {
+      <span class="welcome-user">Hi, {{ currentUser }} 👋</span>
+      <button class="login-nav-btn" (click)="openProfile()">My Profile</button>
+      <button class="login-nav-btn" (click)="openMyOrders()">My Orders</button>
+
+      @if (isAdmin) {
+        <button class="login-nav-btn" (click)="openAdmin()">Admin Dashboard</button>
+      }
+
+      <button class="login-nav-btn" (click)="logout()">Logout</button>
+    } @else {
+      <button class="login-nav-btn" (click)="openAuth()">Login / Register</button>
+    }
+
+    <button class="login-nav-btn" (click)="openSkinQuiz()">✨ Skin Type Finder</button>
+
+    <button class="wishlist-nav-btn" (click)="openWishlist()">
+      ❤️ Wishlist <span class="cart-count">{{ wishlistCount }}</span>
+    </button>
+
+    <button class="cart-button" (click)="isCartOpen = true">
+      🛍 Cart <span class="cart-count">{{ cartCount }}</span>
+    </button>
+  </div>
+</header>
+
+<!-- AUTH -->
+@if (showAuth) {
+  <app-auth
+    (loginSuccess)="handleLogin($event)"
+    (closeAuth)="showAuth = false">
+  </app-auth>
+}
+
+<!-- PROFILE -->
+@if (showProfile && !showAdmin) {
+  <div class="profile-overlay" (click)="closeProfile()">
+    <div class="profile-card" (click)="$event.stopPropagation()">
+      <button class="profile-close" (click)="closeProfile()">✕</button>
+      <div class="profile-icon">👤</div>
+      <h2>My Profile</h2>
+      <p class="profile-subtitle">Welcome to GlowCare!</p>
+
+      <div class="profile-details">
+        <div>
+          <span>Full Name</span>
+          <strong>{{ currentUser }}</strong>
+        </div>
+        <div>
+          <span>Email Address</span>
+          <strong>{{ userEmail }}</strong>
+        </div>
+      </div>
+
+      <button class="profile-logout" (click)="logout()">Logout</button>
+    </div>
+  </div>
+}
+
+<!-- ADMIN DASHBOARD -->
+@if (showAdmin && isAdmin) {
+  <div class="admin-page-wrapper">
+    <button class="back-to-shop-btn" (click)="closeAdmin()">← Back to Shopping</button>
+    <app-admin></app-admin>
+  </div>
+}
+
+<!-- CHECKOUT -->
+@if (showCheckout && !showAdmin) {
+  <div class="checkout-wrapper">
+    <button class="back-to-shop-btn" (click)="closeCheckout()">
+      ← Back to Shopping
+    </button>
+
+    <app-checkout
+      [products]="products"
+      (orderCompleted)="handleOrderCompleted()">
+    </app-checkout>
+  </div>
+}
+
+<!-- MY ORDERS -->
+@if (showMyOrders && !showAdmin) {
+  <div class="my-orders-wrapper">
+    <button class="back-to-shop-btn" (click)="closeMyOrders()">← Back to Shopping</button>
+    <app-my-orders></app-my-orders>
+  </div>
+}
+
+<!-- WISHLIST -->
+@if (showWishlist && !showAdmin) {
+  <section class="wishlist-page">
+    <button class="back-to-shop-btn" (click)="closeWishlist()">← Back to Shopping</button>
+
+    <div class="section-heading">
+      <span class="eyebrow">YOUR FAVOURITE COLLECTION</span>
+      <h2>❤️ My Wishlist</h2>
+      <p>Your favourite GlowCare products in one place.</p>
+    </div>
+
+    <p class="result-count">{{ wishlistCount }} Favourite Products</p>
+
+    @if (wishlistProducts.length === 0) {
+      <div class="empty-products">
+        <span>🤍</span>
+        <h3>Your Wishlist is Empty!</h3>
+        <p>Add your favourite products by clicking the heart button.</p>
+        <button class="primary-btn" (click)="closeWishlist()">Explore Products</button>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for (product of wishlistProducts; track product.id) {
+          <div class="product-card">
+            <div class="product-image">
+              <img [src]="product.image" [alt]="product.name">
+              <button class="wishlist-heart wishlisted" (click)="toggleWishlist(product)">❤️</button>
+              <span class="product-tag">{{ product.tag }}</span>
+            </div>
+
+            <div class="product-info">
+              <span class="product-category">{{ product.category }}</span>
+              <h3>{{ product.name }}</h3>
+
+              <div class="rating">
+                ★★★★★ <span>{{ getProductAverageRating(product) }}</span>
+              </div>
+
+              <div class="price">
+                <strong>₹{{ product.price }}</strong>
+                <del>₹{{ product.oldPrice }}</del>
+              </div>
+
+              <div class="stock-status">
+                @if (product.stock === 0) {
+                  <span class="out-of-stock">Out of Stock</span>
+                } @else if (product.stock <= 5) {
+                  <span class="low-stock">⚠ Only {{ product.stock }} Left!</span>
+                } @else {
+                  <span class="in-stock">✓ In Stock ({{ product.stock }})</span>
+                }
+              </div>
+
+              <button class="add-cart-btn"
+                (click)="addToCart(product)"
+                [disabled]="product.stock === 0">
+                {{ product.stock === 0 ? 'Out of Stock' : '🛍 Add to Cart' }}
+              </button>
+
+              <button class="view-details-btn" (click)="viewProduct(product)">
+                👁 View Details
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
+
+<!-- SKIN TYPE FINDER -->
+@if (showSkinQuiz && !showAdmin) {
+  <div class="skin-quiz-overlay">
+    <div class="skin-quiz-card">
+      <button class="skin-quiz-close" (click)="closeSkinQuiz()">✕</button>
+
+      <div class="skin-quiz-heading">
+        <span class="eyebrow">YOUR PERSONAL SKINCARE GUIDE</span>
+        <h2>✨ Discover Your Skin Type</h2>
+        <p>Answer a few simple questions to discover your skin type and find a suitable skincare routine.</p>
+      </div>
+
+      @if (skinQuizStep < 4) {
+        <div class="quiz-progress">
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" [style.width.%]="skinQuizStep * 33.33"></div>
+          </div>
+          <span>Step {{ skinQuizStep }} of 3</span>
+        </div>
+      }
+
+      @if (skinQuizStep === 1) {
+        <div class="quiz-question">
+          <span class="quiz-step-label">QUESTION 01</span>
+          <h3>How does your skin usually feel during the day?</h3>
+
+          <div class="quiz-options">
+            <button [class.selected-option]="skinQuizAnswers.skinFeel === 'oily'"
+              (click)="skinQuizAnswers.skinFeel = 'oily'">✨ Oily and shiny</button>
+            <button [class.selected-option]="skinQuizAnswers.skinFeel === 'dry'"
+              (click)="skinQuizAnswers.skinFeel = 'dry'">🌸 Dry and flaky</button>
+            <button [class.selected-option]="skinQuizAnswers.skinFeel === 'both'"
+              (click)="skinQuizAnswers.skinFeel = 'both'">🌿 Oily in some areas, dry in others</button>
+            <button [class.selected-option]="skinQuizAnswers.skinFeel === 'normal'"
+              (click)="skinQuizAnswers.skinFeel = 'normal'">💗 Comfortable and balanced</button>
+          </div>
+        </div>
+      }
+
+      @if (skinQuizStep === 2) {
+        <div class="quiz-question">
+          <span class="quiz-step-label">QUESTION 02</span>
+          <h3>How does your skin feel after washing your face?</h3>
+
+          <div class="quiz-options">
+            <button [class.selected-option]="skinQuizAnswers.afterWash === 'oily'"
+              (click)="skinQuizAnswers.afterWash = 'oily'">💧 Gets oily quickly</button>
+            <button [class.selected-option]="skinQuizAnswers.afterWash === 'dry'"
+              (click)="skinQuizAnswers.afterWash = 'dry'">🌸 Feels tight and dry</button>
+            <button [class.selected-option]="skinQuizAnswers.afterWash === 'both'"
+              (click)="skinQuizAnswers.afterWash = 'both'">🌿 Some areas feel oily, others dry</button>
+            <button [class.selected-option]="skinQuizAnswers.afterWash === 'normal'"
+              (click)="skinQuizAnswers.afterWash = 'normal'">💗 Feels fresh and comfortable</button>
+          </div>
+        </div>
+      }
+
+      @if (skinQuizStep === 3) {
+        <div class="quiz-question">
+          <span class="quiz-step-label">QUESTION 03</span>
+          <h3>What is your main skincare concern?</h3>
+
+          <div class="quiz-options">
+            <button [class.selected-option]="skinQuizAnswers.mainConcern === 'acne'"
+              (click)="skinQuizAnswers.mainConcern = 'acne'">🌿 Acne and breakouts</button>
+            <button [class.selected-option]="skinQuizAnswers.mainConcern === 'dullness'"
+              (click)="skinQuizAnswers.mainConcern = 'dullness'">✨ Dullness and uneven-looking skin</button>
+            <button [class.selected-option]="skinQuizAnswers.mainConcern === 'dryness'"
+              (click)="skinQuizAnswers.mainConcern = 'dryness'">💧 Dryness and dehydration</button>
+            <button [class.selected-option]="skinQuizAnswers.mainConcern === 'sensitivity'"
+              (click)="skinQuizAnswers.mainConcern = 'sensitivity'">🌸 Sensitivity and irritation</button>
+          </div>
+        </div>
+      }
+
+      @if (skinQuizStep === 4) {
+        <div class="skin-result">
+          <div class="skin-result-icon">🌷</div>
+          <span class="eyebrow">YOUR SKIN TYPE RESULT</span>
+          <h2>{{ skinTypeResult }}</h2>
+          <p>{{ skinCareSuggestion }}</p>
+
+          <div class="skin-result-tip">
+            <strong>💗 Your Daily Skincare Tip</strong>
+            <p>Follow a gentle skincare routine, moisturize regularly and use broad-spectrum SPF 30 or higher sunscreen during the daytime.</p>
+          </div>
+
+          <button class="primary-btn" (click)="showRecommendedProducts()">
+            Explore GlowCare Products →
+          </button>
+
+          <button class="quiz-retake-btn" (click)="openSkinQuiz()">Retake Quiz</button>
+        </div>
+      }
+
+      @if (skinQuizStep < 4) {
+        <div class="quiz-navigation">
+          @if (skinQuizStep > 1) {
+            <button class="quiz-back-btn" (click)="previousSkinQuizStep()">← Back</button>
+          }
+
+          <button class="quiz-next-btn" (click)="nextSkinQuizStep()">
+            {{ skinQuizStep === 3 ? 'Discover My Skin Type ✨' : 'Continue →' }}
+          </button>
+        </div>
+      }
+
+      <p class="quiz-disclaimer">
+        This quiz is for general skincare guidance only. It is not a medical skin diagnosis.
+      </p>
+    </div>
+  </div>
+}
+
+<!-- PRODUCT DETAILS WITH IMAGE GALLERY -->
+@if (selectedProduct && !showAdmin && !showCheckout && !showMyOrders) {
+  <section class="product-details-page">
+
+    <button class="back-to-shop-btn" (click)="closeProductDetails()">
+      ← Back to Shopping
+    </button>
+
+    <div class="product-details-card">
+
+      <!-- PRODUCT IMAGE GALLERY -->
+      <div class="product-details-image product-gallery">
+
+        <div class="main-product-image">
+          <img
+            [src]="selectedGalleryImage || selectedProduct.image"
+            [alt]="selectedProduct.name">
+        </div>
+
+        <div class="product-thumbnails">
+          @for (image of getProductImages(selectedProduct); track $index) {
+            <button
+              type="button"
+              class="thumbnail-btn"
+              [class.active-thumbnail]="selectedGalleryImage === image"
+              (click)="selectGalleryImage(image)">
+
+              <img [src]="image" [alt]="selectedProduct.name + ' image ' + ($index + 1)">
+            </button>
+          }
+        </div>
+
+        @if (getProductImages(selectedProduct).length === 0) {
+          <p class="gallery-placeholder">Product images coming soon.</p>
+        }
+
+      </div>
+
+      <!-- PRODUCT INFORMATION -->
+      <div class="product-details-info">
+
+        <span class="product-category">{{ selectedProduct.category }}</span>
+
+        <h1>{{ selectedProduct.name }}</h1>
+
+        <div class="rating">
+          ★★★★★
+          <span>{{ getProductAverageRating(selectedProduct) }}</span>
+          <span>({{ getReviewCount(selectedProduct.id) }} Reviews)</span>
+        </div>
+
+        <p class="product-description">{{ selectedProduct.description }}</p>
+
+        <div class="price">
+          <strong>₹{{ selectedProduct.price }}</strong>
+          <del>₹{{ selectedProduct.oldPrice }}</del>
+        </div>
+
+        <div class="detail-stock">
+          @if (selectedProduct.stock === 0) {
+            <span class="out-of-stock">✕ Out of Stock</span>
+          } @else if (selectedProduct.stock <= 5) {
+            <span class="low-stock">⚠ Only {{ selectedProduct.stock }} items left!</span>
+          } @else {
+            <span class="in-stock">✓ In Stock ({{ selectedProduct.stock }} available)</span>
+          }
+        </div>
+
+        <h4>Select Quantity</h4>
+
+        <div class="detail-quantity">
+          <button
+            (click)="changeDetailQuantity(-1)"
+            [disabled]="detailQuantity <= 1">−</button>
+
+          <span>{{ detailQuantity }}</span>
+
+          <button
+            (click)="changeDetailQuantity(1)"
+            [disabled]="detailQuantity >= selectedProduct.stock">+</button>
+        </div>
+
+        <p class="detail-total">
+          Total: <strong>₹{{ selectedProduct.price * detailQuantity }}</strong>
+        </p>
+
+        <button class="add-cart-btn"
+          (click)="addSelectedProductToCart()"
+          [disabled]="selectedProduct.stock === 0">
+          {{ selectedProduct.stock === 0 ? 'Out of Stock' : '🛍 Add to Cart' }}
+        </button>
+
+      </div>
+    </div>
+
+    <!-- SIMILAR PRODUCTS -->
+    <section class="similar-products-section">
+
+      <div class="similar-heading">
+        <span class="eyebrow">YOU MAY ALSO LOVE</span>
+        <h2>Similar Products</h2>
+        <p>Discover more products from the same category.</p>
+      </div>
+
+      @if (similarProducts.length > 0) {
+        <div class="similar-products-grid">
+
+          @for (product of similarProducts; track product.id) {
+            <div class="similar-product-card">
+
+              <div class="similar-product-image">
+                <img [src]="product.image" [alt]="product.name">
+
+                @if (product.tag) {
+                  <span class="product-tag">{{ product.tag }}</span>
+                }
+              </div>
+
+              <div class="similar-product-info">
+
+                <span class="similar-category">{{ product.category }}</span>
+
+                <h3>{{ product.name }}</h3>
+
+                <div class="similar-rating">
+                  ★★★★★
+                  <span>{{ getProductAverageRating(product) }}</span>
+                </div>
+
+                <div class="similar-price">
+                  <strong>₹{{ product.price }}</strong>
+                  @if (product.oldPrice > product.price) {
+                    <del>₹{{ product.oldPrice }}</del>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  class="view-details-btn"
+                  (click)="viewProduct(product)">
+                  View Product →
+                </button>
+
+              </div>
+            </div>
+          }
+
+        </div>
+      } @else {
+        <div class="no-similar-products">
+          <span>🌸</span>
+          <h3>More Products Coming Soon!</h3>
+          <p>We are adding more products to this collection.</p>
+        </div>
+      }
+
+    </section>
+
+    <!-- CUSTOMER REVIEWS -->
+    <section class="reviews-section">
+
+      <div class="section-heading">
+        <span class="eyebrow">CUSTOMER FEEDBACK</span>
+        <h2>Customer Reviews ⭐</h2>
+        <p>See what customers think about this product.</p>
+      </div>
+
+      <div class="review-summary">
+        <h3>{{ getProductAverageRating(selectedProduct) }} / 5</h3>
+        <div class="review-stars">★★★★★</div>
+        <p>{{ getReviewCount(selectedProduct.id) }} Customer Reviews</p>
+      </div>
+
+      <div class="write-review-card">
+        <h3>Write Your Review ✍️</h3>
+        <p>How would you rate this product?</p>
+
+        <div class="rating-selector">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <button type="button"
+              [class.selected-star]="star <= reviewRating"
+              (click)="setReviewRating(star)">★</button>
+          }
+        </div>
+
+        <label for="reviewComment">Your Review</label>
+
+        <textarea id="reviewComment" rows="4"
+          placeholder="Share your experience with this product..."
+          [value]="reviewComment"
+          (input)="reviewComment = $any($event.target).value"></textarea>
+
+        <button class="submit-review-btn" (click)="submitReview()">Submit Review</button>
+      </div>
+
+      <div class="customer-reviews">
+        <h3>What Our Customers Say</h3>
+
+        @if (getProductReviews(selectedProduct.id).length > 0) {
+          @for (review of getProductReviews(selectedProduct.id); track review.id) {
+            <div class="review-card">
+              <div class="review-user">
+                <div class="review-avatar">👤</div>
+                <div>
+                  <h4>{{ review.customerName }}</h4>
+                  <span>{{ review.date }}</span>
+                </div>
+              </div>
+
+              <div class="review-stars">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <span [class.empty-star]="star > review.rating">★</span>
+                }
+              </div>
+
+              <p>{{ review.comment }}</p>
+            </div>
+          }
+        } @else {
+          <div class="no-reviews">
+            <span>💬</span>
+            <h3>No Reviews Yet</h3>
+            <p>Be the first customer to review this product!</p>
+          </div>
+        }
+      </div>
+
+    </section>
+
+  </section>
+}
+
+<!-- MAIN WEBSITE -->
+<main [hidden]="showAuth || showCheckout || showMyOrders || showAdmin || !!selectedProduct || showWishlist">
+
+  <!-- PREMIUM HERO -->
+  <section class="hero premium-hero" id="home">
+    <div class="hero-content premium-hero-content">
+      <span class="eyebrow">THE ART OF EVERYDAY SELF-CARE</span>
+      <p class="hero-kicker">GLOW DIFFERENT. FEEL CONFIDENT.</p>
+
+      <h1>Your Beauty,<br><span>Your Signature Glow.</span></h1>
+
+      <p class="hero-description">
+        Discover thoughtfully selected skincare and beauty essentials
+        that make your everyday self-care feel special.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#products" class="primary-btn">Explore Collection →</a>
+        <a href="#about" class="hero-secondary-link">Discover GlowCare</a>
+      </div>
+
+      <div class="hero-mini-trust">
+        <span>✦ Thoughtful Beauty</span>
+        <span>✦ Everyday Essentials</span>
+      </div>
+    </div>
+
+    <div class="hero-image premium-hero-image">
+      <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=1000"
+        alt="GlowCare skincare collection">
+
+      <div class="hero-image-note">
+        <span>YOUR DAILY RITUAL</span>
+        <strong>A little glow, every day.</strong>
+      </div>
+
+      <div class="hero-floating-stamp">GLOW<br>WITH<br>CARE</div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <section class="trust-strip" aria-label="GlowCare highlights">
+    <div>
+      <span>✿</span>
+      <strong>Beauty Essentials</strong>
+      <small>Curated for everyday care</small>
+    </div>
+    <div>
+      <span>♡</span>
+      <strong>Skin-First Approach</strong>
+      <small>Choose what suits your skin</small>
+    </div>
+    <div>
+      <span>✧</span>
+      <strong>Feel-Good Self Care</strong>
+      <small>Small rituals, lovely moments</small>
+    </div>
+    <div>
+      <span>☏</span>
+      <strong>Customer Support</strong>
+      <small>We're here to help</small>
+    </div>
+  </section>
+
+  <!-- OFFERS -->
+  @if (activeOffers.length > 0) {
+    <section class="home-offers-section">
+      <div class="section-heading">
+        <span class="eyebrow">SPECIAL OFFERS FOR YOU</span>
+        <h2>✨ Exclusive GlowCare Offers</h2>
+        <p>Enjoy exciting deals on your favourite beauty products.</p>
+      </div>
+
+      <div class="home-offers-grid">
+        @for (offer of activeOffers; track offer.id) {
+          <article class="home-offer-card">
+            <div class="home-offer-content">
+              <span class="home-offer-label">SPECIAL OFFER</span>
+              <div class="home-offer-discount">{{ offer.discount }}</div>
+              <h2>{{ offer.title }}</h2>
+              <p>{{ offer.subtitle }}</p>
+              <a href="#products" class="home-offer-button">{{ offer.buttonText }} →</a>
+            </div>
+            <div class="home-offer-decoration">✿</div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CATEGORIES -->
+  <section class="section" id="categories">
+    <div class="section-heading">
+      <span class="eyebrow">EXPLORE OUR COLLECTION</span>
+      <h2>Shop By Category</h2>
+      <p>Find the perfect products for your skin.</p>
+    </div>
+
+    <div class="category-grid">
+      @for (category of categories; track category) {
+        <button class="category-card"
+          [class.active-category]="selectedCategory === category"
+          (click)="selectedCategory = category; searchTerm = ''">
+          <span>
+            @switch (category) {
+              @case ('All') { ✨ }
+              @case ('Face Wash') { 🧴 }
+              @case ('Serum') { 💧 }
+              @case ('Moisturizer') { 🌸 }
+              @case ('Sunscreen') { ☀️ }
+              @case ('Toner') { 🌷 }
+              @case ('Skincare') { 🧴 }
+              @case ('Haircare') { 💇 }
+              @case ('Makeup') { 💄 }
+              @case ('Bodycare') { 🧼 }
+            }
+          </span>
+          <strong>{{ category }}</strong>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- PERSONALIZED GLOW ROUTINE -->
+  @if (showSkinRecommendations) {
+    <section class="glow-routine-section" id="glow-routine">
+
+      <div class="section-heading">
+        <span class="eyebrow">YOUR PERSONAL BEAUTY PLAN</span>
+        <h2>✨ Your {{ skinTypeResult }} Glow Routine</h2>
+        <p>{{ skinCareSuggestion }}</p>
+      </div>
+
+      <div class="glow-routine-intro">
+        <span class="glow-routine-icon">🌷</span>
+        <div>
+          <h3>A Little Care, Every Day</h3>
+          <p>
+            Your skin deserves the right care. Follow this simple routine
+            consistently and introduce new products gradually.
+          </p>
+        </div>
+      </div>
+
+      <!-- PERSONALIZED SKIN TIPS -->
+      <div class="glow-routine-tips">
+        <span class="eyebrow">YOUR SKINCARE GUIDE</span>
+        <h3>💗 Tips for {{ skinTypeResult }}</h3>
+
+        @if (skinTypeResult === 'Oily Skin') {
+          <ul>
+            <li>Choose lightweight, non-comedogenic moisturizers.</li>
+            <li>Use a gentle cleanser without over-washing.</li>
+            <li>Avoid harsh scrubs and excessive exfoliation.</li>
+            <li>Choose a lightweight broad-spectrum sunscreen.</li>
+          </ul>
+        } @else if (skinTypeResult === 'Dry Skin') {
+          <ul>
+            <li>Choose a gentle, hydrating cleanser.</li>
+            <li>Use a moisturizer that helps retain skin hydration.</li>
+            <li>Avoid very hot water and harsh cleansers.</li>
+            <li>Apply moisturizer while your skin is slightly damp.</li>
+          </ul>
+        } @else if (skinTypeResult === 'Combination Skin') {
+          <ul>
+            <li>Use a gentle cleanser suitable for combination skin.</li>
+            <li>Apply lightweight moisturizer where needed.</li>
+            <li>Give extra attention to dry areas without overloading oily areas.</li>
+            <li>Use broad-spectrum sunscreen every morning.</li>
+          </ul>
+        } @else {
+          <ul>
+            <li>Maintain a simple and consistent skincare routine.</li>
+            <li>Use a gentle cleanser and comfortable moisturizer.</li>
+            <li>Avoid introducing too many products at once.</li>
+            <li>Protect your skin with broad-spectrum sunscreen daily.</li>
+          </ul>
+        }
+      </div>
+
+      <!-- MORNING AND NIGHT ROUTINES -->
+      <div class="glow-routine-grid">
+
+        <article class="routine-card morning-routine">
+          <div class="routine-card-heading">
+            <span class="routine-icon">☀️</span>
+            <div>
+              <span class="eyebrow">DAYTIME CARE</span>
+              <h3>Morning Routine</h3>
+            </div>
+          </div>
+
+          <ol class="routine-steps">
+            <li><strong>01. Cleanse</strong><span>Wash your face with a gentle cleanser suitable for your skin type.</span></li>
+            <li><strong>02. Tone (Optional)</strong><span>Use a mild hydrating toner if your skin tolerates it.</span></li>
+            <li><strong>03. Serum (Optional)</strong><span>Choose one suitable serum and introduce it gradually.</span></li>
+            <li><strong>04. Moisturize</strong><span>Apply moisturizer to keep your skin comfortable and hydrated.</span></li>
+            <li><strong>05. Sun Protection</strong><span>Finish with broad-spectrum SPF 30 or higher sunscreen. Reapply as directed.</span></li>
+          </ol>
+        </article>
+
+        <article class="routine-card night-routine">
+          <div class="routine-card-heading">
+            <span class="routine-icon">🌙</span>
+            <div>
+              <span class="eyebrow">EVENING CARE</span>
+              <h3>Night Routine</h3>
+            </div>
+          </div>
+
+          <ol class="routine-steps">
+            <li><strong>01. Cleanse</strong><span>Gently remove sunscreen, makeup and daily buildup.</span></li>
+            <li><strong>02. Tone (Optional)</strong><span>Use a gentle toner if it suits your skin.</span></li>
+            <li><strong>03. Treatment (Optional)</strong><span>Use one targeted skincare product at a time. Avoid layering too many active ingredients.</span></li>
+            <li><strong>04. Moisturize</strong><span>Apply moisturizer to support your skin barrier overnight.</span></li>
+          </ol>
+        </article>
+
+      </div>
+
+      <!-- GENERAL SKINCARE REMINDERS -->
+      <div class="glow-routine-tips">
+        <span class="eyebrow">A FEW GLOWCARE REMINDERS</span>
+        <h3>🌸 Your Daily Glow Checklist</h3>
+        <ul>
+          <li>Patch-test new products before applying them to your face.</li>
+          <li>Introduce new skincare products one at a time.</li>
+          <li>Use sunscreen every morning.</li>
+          <li>Stop using products that cause irritation.</li>
+          <li>Keep your skincare routine simple and consistent.</li>
+        </ul>
+      </div>
+
+      <div class="recommended-products-heading">
+        <span class="eyebrow">SELECTED FOR YOUR SKIN TYPE</span>
+        <h2>🌸 Recommended Products</h2>
+        <p>Explore products selected for your {{ skinTypeResult }} skincare routine.</p>
+      </div>
+
+    </section>
+  }
+
+  <!-- PRODUCT SHOP -->
+  <section class="section products-section" id="products">
+    <div class="section-heading">
+      @if (showSkinRecommendations) {
+        <span class="eyebrow">YOUR PERSONALIZED COLLECTION</span>
+        <h2>Products for {{ skinTypeResult }}</h2>
+        <p>These products are selected from your Skin Type Finder result.</p>
+      } @else {
+        <span class="eyebrow">YOUR BEAUTY COLLECTION</span>
+        <h2>Explore Our Products</h2>
+        <p>Choose your favourite skincare essentials.</p>
+      }
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filter-container">
+      <input type="text"
+        placeholder="🔍 Search skincare products..."
+        [value]="searchTerm"
+        (input)="searchTerm = $any($event.target).value">
+
+      <select [value]="selectedCategory"
+        (change)="selectedCategory = $any($event.target).value">
+        @for (category of categories; track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+
+      <select [value]="selectedPrice"
+        (change)="selectedPrice = $any($event.target).value">
+        <option value="all">All Prices</option>
+        <option value="under300">Below ₹300</option>
+        <option value="300to500">₹300 - ₹500</option>
+        <option value="above500">Above ₹500</option>
+      </select>
+
+      <select [value]="sortBy"
+        (change)="sortBy = $any($event.target).value">
+        <option value="default">Sort By</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+
+      <button class="clear-btn" (click)="clearFilters()">Clear Filters</button>
+    </div>
+
+    <p class="result-count">Showing {{ filteredProducts.length }} products</p>
+
+    <!-- PRODUCT GRID -->
+    <div class="product-grid">
+      @for (product of filteredProducts; track product.id) {
+        <div class="product-card">
+          <div class="product-image">
+            <img [src]="product.image" [alt]="product.name">
+
+            <button class="wishlist-heart"
+              [class.wishlisted]="isWishlisted(product.id)"
+              (click)="toggleWishlist(product)">
+              {{ isWishlisted(product.id) ? '❤️' : '🤍' }}
+            </button>
+
+            <span class="product-tag">{{ product.tag }}</span>
+
+            @if (product.oldPrice > product.price) {
+              <span class="discount">
+                {{ ((product.oldPrice - product.price) / product.oldPrice * 100).toFixed(0) }}% OFF
+              </span>
+            }
+          </div>
+
+          <div class="product-info">
+            <span class="product-category">{{ product.category }}</span>
+            <h3>{{ product.name }}</h3>
+
+            <div class="rating">
+              ★★★★★
+              <span>{{ getProductAverageRating(product) }}</span>
+              <span>({{ getReviewCount(product.id) }})</span>
+            </div>
+
+            <div class="price">
+              <strong>₹{{ product.price }}</strong>
+              <del>₹{{ product.oldPrice }}</del>
+            </div>
+
+            <div class="stock-status">
+              @if (product.stock === 0) {
+                <span class="out-of-stock">Out of Stock</span>
+              } @else if (product.stock <= 5) {
+                <span class="low-stock">⚠ Only {{ product.stock }} Left!</span>
+              } @else {
+                <span class="in-stock">✓ In Stock</span>
+              }
+            </div>
+
+            <button class="add-cart-btn"
+              (click)="addToCart(product)"
+              [disabled]="product.stock === 0">
+              {{ product.stock === 0 ? 'Out of Stock' : '🛍 Add to Cart' }}
+            </button>
+
+            <button class="view-details-btn" (click)="viewProduct(product)">
+              👁 View Details
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-products">
+          <span>🔍</span>
+          <h3>No Products Found</h3>
+          <p>Try another search or change your filters.</p>
+          <button class="primary-btn" (click)="clearFilters()">Show All Products</button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- GLOWCARE BRAND STORY -->
+  <section class="brand-story-section" id="about">
+    <div class="brand-story-image">
+      <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=1000"
+        alt="Skincare self-care products">
+    </div>
+
+    <div class="brand-story-content">
+      <span class="eyebrow">A MORE PERSONAL KIND OF BEAUTY</span>
+      <h2>Self-care should feel like <span>you.</span></h2>
+      <p>
+        At GlowCare, we believe beauty begins with caring for yourself.
+        Explore everyday skincare and beauty essentials, discover your
+        skin type, and build a routine that feels right for you.
+      </p>
+      <a href="#products" class="primary-btn">Find Your Favourites →</a>
+    </div>
+  </section>
+
+  <!-- PROMO -->
+  <section class="promo-banner" id="glow-promo">
+    <span class="eyebrow">A LITTLE LOVE FOR YOUR SKIN</span>
+    <h2>Discover Your Everyday Glow.</h2>
+    <p>Make self-care a beautiful part of your daily routine.</p>
+    <a href="#products" class="primary-btn">Shop Collection →</a>
+  </section>
+</main>
+
+<!-- SHOPPING CART -->
+@if (isCartOpen && !showAdmin) {
+  <div class="cart-overlay" (click)="isCartOpen = false">
+    <div class="cart-panel" (click)="$event.stopPropagation()">
+      <div class="cart-header">
+        <h2>My Shopping Cart</h2>
+        <button (click)="isCartOpen = false">✕</button>
+      </div>
+
+      @if (cart.length === 0) {
+        <div class="empty-cart">
+          <span>🛍</span>
+          <h3>Your Cart is Empty!</h3>
+          <p>Add your favourite skincare products.</p>
+          <button class="primary-btn" (click)="isCartOpen = false">Continue Shopping</button>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of cart; track item.product.id) {
+            <div class="cart-item">
+              <img [src]="item.product.image" [alt]="item.product.name">
+
+              <div class="cart-item-info">
+                <h4>{{ item.product.name }}</h4>
+                <strong>₹{{ item.product.price }}</strong>
+
+                <div class="quantity-controls">
+                  <button (click)="updateQuantity(item.product.id, -1)">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button (click)="updateQuantity(item.product.id, 1)"
+                    [disabled]="item.quantity >= item.product.stock">+</button>
+                </div>
+
+                <small>Available stock: {{ item.product.stock }}</small>
+              </div>
+
+              <button class="remove-btn" (click)="removeFromCart(item.product.id)">🗑</button>
+            </div>
+          }
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Total Items</span>
+            <strong>{{ cartCount }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>₹{{ cartTotal }}</strong>
+          </div>
+
+          <div class="summary-row grand-total">
+            <span>Total Amount</span>
+            <strong>₹{{ cartTotal }}</strong>
+          </div>
+
+          <button class="checkout-btn" (click)="openCheckout()">Continue to Checkout →</button>
+          <button class="continue-btn" (click)="isCartOpen = false">Continue Shopping</button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- FOOTER -->
+<footer class="footer"
+  [hidden]="showCheckout || showMyOrders || showAdmin || !!selectedProduct || showWishlist">
+  <h2>✿ {{ websiteName }}</h2>
+  <p>Your daily destination for skincare and self-care.</p>
+
+  <div class="footer-contact">
+    <p>
+      📧 Contact:
+      <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
+    </p>
+
+    @if (contactPhone) {
+      <p>
+        📞 Phone:
+        <a [href]="'tel:' + contactPhone">{{ contactPhone }}</a>
+      </p>
+    }
+  </div>
+
+  <p>© 2026 {{ websiteName }}. All Rights Reserved.</p>
+</footer>
+<!-- GLOWCARE AI BEAUTY ASSISTANT -->
+
+<div class="gc-ai-section">
+
+  <button
+    type="button"
+    class="gc-ai-toggle"
+    (click)="showAI = !showAI">
+    ✨ GlowCare AI Assistant
+  </button>
+
+  <div class="gc-ai-box" *ngIf="showAI">
+
+    <h2>GlowCare Beauty Assistant 💗</h2>
+    <p>Ask me anything about GlowCare products and skincare! 💗</p>
+
+    <input
+      type="text"
+      name="aiQuestion"
+      [(ngModel)]="aiQuestion"
+      placeholder="Ask your skincare question..."
+      (keyup.enter)="askAI()"
+    />
+
+    <button
+      type="button"
+      class="gc-ai-ask"
+      (click)="askAI()">
+      Ask Assistant ✨
+    </button>
+
+    <div class="gc-ai-answer" *ngIf="aiAnswer">
+      {{ aiAnswer }}
+    </div>
+
+    <button
+      type="button"
+      class="gc-ai-close"
+      (click)="closeAI()">
+      Close
+    </button>
+ 
+     </div> 
+    </div>

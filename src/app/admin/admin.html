@@ -1,0 +1,907 @@
+
+<div class="admin-dashboard">
+
+      <header class="admin-topbar">
+
+    <div class="admin-logo">
+      ✿ GlowCare
+      <span>Admin Panel</span>
+    </div>
+
+    <nav class="admin-topnav">
+      <a class="active" href="#dashboard">Dashboard</a>
+      <a href="#analytics">Sales Analytics</a>
+      <a href="#customers">Customers</a>
+      <a href="#orders">Orders</a>
+      <a href="#products">Products</a>
+      <a href="#coupons">Coupons</a>
+      <a href="#offers">Offers</a>
+      <a href="#returns">Returns</a>
+      <a href="#settings">Settings</a>
+    </nav>
+
+  </header>
+
+  <main class="admin-main" id="dashboard">
+
+    <header class="admin-header">
+      <div>
+        <h1>Dashboard Overview</h1>
+        <p>Welcome to {{ websiteName }} Admin Panel!</p>
+      </div>
+
+      <div class="admin-user">
+        <div class="admin-avatar">A</div>
+        <div>
+          <strong>{{ adminName }}</strong>
+          <small>Admin</small>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD STATS -->
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <p>Total Orders</p>
+        <h2>{{ totalOrders }}</h2>
+        <small>All placed orders</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon pink">♙</div>
+        <p>Total Customers</p>
+        <h2>{{ totalCustomers }}</h2>
+        <small>Registered customers</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">✿</div>
+        <p>Total Products</p>
+        <h2>{{ totalProducts }}</h2>
+        <small>Products available</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">₹</div>
+        <p>Total Revenue</p>
+        <h2>₹{{ totalRevenue }}</h2>
+        <small>Excluding cancelled and refunded orders</small>
+      </div>
+
+    </section>
+
+    <!-- SALES ANALYTICS -->
+
+    <section class="admin-content analytics-section" id="analytics">
+
+      <div class="section-heading">
+        <div>
+          <h2>📊 Sales Reports & Analytics</h2>
+          <p>Track your GlowCare store performance.</p>
+        </div>
+
+        <button type="button" (click)="loadDashboard()">
+          ↻ Refresh Reports
+        </button>
+      </div>
+
+      <div class="analytics-summary-grid">
+
+        <div class="analytics-card">
+          <div class="analytics-icon">💰</div>
+          <p>Total Revenue</p>
+          <h2>₹{{ totalRevenue | number:'1.0-2' }}</h2>
+          <small>Valid placed orders</small>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-icon">🚚</div>
+          <p>Delivered Revenue</p>
+          <h2>₹{{ deliveredRevenue | number:'1.0-2' }}</h2>
+          <small>Successfully delivered orders</small>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-icon">📦</div>
+          <p>Pending Orders</p>
+          <h2>{{ pendingOrders }}</h2>
+          <small>Placed, processing and shipped</small>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-icon">↩️</div>
+          <p>Cancelled Orders</p>
+          <h2>{{ cancelledOrders }}</h2>
+          <small>Cancelled orders</small>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-icon">💸</div>
+          <p>Refunded Orders</p>
+          <h2>{{ refundedOrders }}</h2>
+          <small>Refund marked completed</small>
+        </div>
+
+      </div>
+
+      <!-- DAILY SALES -->
+
+      <div class="analytics-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <h3>📅 Daily Sales Report</h3>
+            <p>Sales from the last 7 days</p>
+          </div>
+        </div>
+
+        <div class="sales-chart">
+
+          @for (day of dailySales; track day.label) {
+            <div class="sales-chart-item">
+              <strong>₹{{ day.amount | number:'1.0-0' }}</strong>
+
+              <div class="sales-bar-area">
+                <div
+                  class="sales-bar daily-bar"
+                  [style.height.%]="getBarWidth(day.amount, dailySales)">
+                </div>
+              </div>
+
+              <span>{{ day.label }}</span>
+            </div>
+          }
+
+        </div>
+      </div>
+
+      <!-- MONTHLY SALES -->
+
+      <div class="analytics-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <h3>📈 Monthly Sales Report</h3>
+            <p>Sales from the last 6 months</p>
+          </div>
+        </div>
+
+        <div class="sales-chart">
+
+          @for (month of monthlySales; track month.label) {
+            <div class="sales-chart-item">
+              <strong>₹{{ month.amount | number:'1.0-0' }}</strong>
+
+              <div class="sales-bar-area">
+                <div
+                  class="sales-bar monthly-bar"
+                  [style.height.%]="getBarWidth(month.amount, monthlySales)">
+                </div>
+              </div>
+
+              <span>{{ month.label }}</span>
+            </div>
+          }
+
+        </div>
+      </div>
+
+      <!-- BEST SELLING PRODUCTS -->
+
+      <div class="analytics-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <h3>🏆 Best Selling Products</h3>
+            <p>Top 5 products by quantity sold</p>
+          </div>
+        </div>
+
+        @if (bestSellingProducts.length > 0) {
+          <div class="best-selling-list">
+
+            @for (product of bestSellingProducts; track product.name; let i = $index) {
+              <div class="best-selling-item">
+
+                <div class="best-selling-info">
+                  <span class="best-selling-rank">{{ i + 1 }}</span>
+
+                  <div class="best-selling-name">
+                    <strong>{{ product.name }}</strong>
+                    <small>{{ product.quantity }} units sold</small>
+                  </div>
+                </div>
+
+                <div class="best-selling-progress">
+                  <div
+                    class="best-selling-fill"
+                    [style.width.%]="getProductBarWidth(product.quantity)">
+                  </div>
+                </div>
+
+                <strong class="best-selling-revenue">
+                  ₹{{ product.revenue | number:'1.0-2' }}
+                </strong>
+
+              </div>
+            }
+
+          </div>
+        } @else {
+          <div class="empty-admin">
+            <h3>No Product Sales Yet</h3>
+            <p>Product sales will appear here after orders are placed.</p>
+          </div>
+        }
+      </div>
+
+      <!-- ORDER STATISTICS -->
+
+      <div class="analytics-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <h3>📦 Order Statistics</h3>
+            <p>Orders grouped by their current status</p>
+          </div>
+        </div>
+
+        <div class="order-statistics-grid">
+          @for (stat of orderStatusStats; track stat.status) {
+            <div class="order-stat-card">
+              <span>{{ stat.status }}</span>
+              <strong>{{ stat.count }}</strong>
+            </div>
+          }
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CUSTOMER MANAGEMENT -->
+
+    <section class="admin-content customers-section" id="customers">
+
+      <div class="section-heading">
+        <div>
+          <h2>♙ Customer Management</h2>
+          <p>View, search and manage registered customers.</p>
+        </div>
+      </div>
+
+      <div class="customer-summary">
+
+        <div>
+          <span>Total Customers</span>
+          <h2>{{ totalCustomers }}</h2>
+        </div>
+
+        <div>
+          <span>Active Customers</span>
+          <h2>{{ customers.length - customers.filter(c => c.active === false).length }}</h2>
+        </div>
+
+        <div>
+          <span>Blocked Customers</span>
+          <h2>{{ customers.filter(c => c.active === false).length }}</h2>
+        </div>
+
+      </div>
+
+      <div class="customer-search-box">
+        <span>🔍</span>
+
+        <input
+          type="text"
+          name="customerSearch"
+          [(ngModel)]="customerSearch"
+          placeholder="Search by customer name, email or phone...">
+      </div>
+
+      @if (filteredCustomers.length > 0) {
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Orders</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (customer of filteredCustomers; track customer.email) {
+                <tr>
+                  <td>
+                    <strong>{{ customer.name || 'Customer' }}</strong>
+                  </td>
+
+                  <td>{{ customer.email }}</td>
+                  <td>{{ customer.phone || 'Not Available' }}</td>
+                  <td>{{ getCustomerOrders(customer).length }}</td>
+
+                  <td>
+                    <span
+                      class="customer-status"
+                      [class.blocked]="!isCustomerActive(customer)">
+                      {{ isCustomerActive(customer) ? 'Active' : 'Blocked' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="customer-action-buttons">
+
+                      <button
+                        type="button"
+                        class="customer-view-btn"
+                        (click)="viewCustomer(customer)">
+                        View
+                      </button>
+
+                      <button
+                        type="button"
+                        class="customer-toggle-btn"
+                        (click)="toggleCustomerStatus(customer)">
+                        {{ isCustomerActive(customer) ? 'Block' : 'Unblock' }}
+                      </button>
+
+                      <button
+                        type="button"
+                        class="customer-delete-btn"
+                        (click)="deleteCustomer(customer)">
+                        Delete
+                      </button>
+
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      } @else {
+        <div class="empty-admin">
+          <h3>No Customers Found</h3>
+          <p>Try another search or register a new customer.</p>
+        </div>
+      }
+
+      @if (selectedCustomer) {
+        <div class="customer-details-overlay">
+          <div class="customer-details-card">
+
+            <div class="customer-details-header">
+              <div>
+                <h2>Customer Details</h2>
+                <p>Complete customer information</p>
+              </div>
+
+              <button
+                type="button"
+                class="customer-close-btn"
+                (click)="closeCustomerDetails()">
+                ✕
+              </button>
+            </div>
+
+            <div class="customer-profile-icon">♙</div>
+
+            <div class="customer-information">
+              <p><strong>Name:</strong> {{ selectedCustomer.name || 'Customer' }}</p>
+              <p><strong>Email:</strong> {{ selectedCustomer.email }}</p>
+              <p><strong>Phone:</strong> {{ selectedCustomer.phone || 'Not Available' }}</p>
+              <p><strong>Account Status:</strong> {{ isCustomerActive(selectedCustomer) ? 'Active' : 'Blocked' }}</p>
+            </div>
+
+            <div class="customer-order-history">
+              <h3>📦 Customer Order History</h3>
+
+              @if (getCustomerOrders(selectedCustomer).length > 0) {
+                @for (order of getCustomerOrders(selectedCustomer); track order.orderId) {
+                  <div class="customer-order-item">
+                    <div>
+                      <strong>Order #{{ order.orderId }}</strong>
+                      <small>{{ order.orderDate }}</small>
+                    </div>
+
+                    <div>
+                      <strong>₹{{ order.totalAmount }}</strong>
+                      <small>{{ order.status }}</small>
+                    </div>
+                  </div>
+                }
+              } @else {
+                <p class="customer-no-orders">
+                  This customer has not placed any orders yet.
+                </p>
+              }
+            </div>
+
+          </div>
+        </div>
+      }
+
+    </section>
+
+    <!-- ORDERS -->
+
+    <section class="admin-content" id="orders">
+
+      <div class="section-heading">
+        <div>
+          <h2>Recent Orders</h2>
+          <p>Latest customer orders</p>
+        </div>
+
+        <button type="button" (click)="loadDashboard()">Refresh</button>
+      </div>
+
+      @if (orders.length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Payment</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (order of orders; track order.orderId) {
+                <tr>
+                  <td>#{{ order.orderId }}</td>
+                  <td>{{ order.customerName }}</td>
+                  <td>{{ order.orderDate }}</td>
+                  <td>{{ order.paymentMethod }}</td>
+                  <td>₹{{ order.totalAmount }}</td>
+                  <td>
+                    <span class="status-badge">{{ order.status }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-admin">
+          <div>📦</div>
+          <h3>No Orders Yet</h3>
+          <p>Customer orders will appear here.</p>
+        </div>
+      }
+
+    </section>
+
+    <!-- PRODUCTS -->
+
+    <section class="admin-content" id="products">
+      <app-products></app-products>
+    </section>
+
+    <!-- COUPONS -->
+
+    <section class="admin-content coupon-admin-section" id="coupons">
+
+      <div class="section-heading">
+        <div>
+          <h2>🎟️ Coupon Management</h2>
+          <p>Create and manage your store discount coupons.</p>
+        </div>
+      </div>
+
+      <div class="coupon-create-card">
+        <h3>Create New Coupon</h3>
+
+        <div class="coupon-create-form">
+          <div>
+            <label>Coupon Code</label>
+            <input
+              type="text"
+              name="newCouponCode"
+              [(ngModel)]="newCouponCode"
+              placeholder="Example: SAVE15">
+          </div>
+
+          <div>
+            <label>Discount Percentage (%)</label>
+            <input
+              type="number"
+              name="newCouponDiscount"
+              [(ngModel)]="newCouponDiscount"
+              min="1"
+              max="90">
+          </div>
+
+          <button type="button" (click)="addCoupon()">
+            + Create Coupon
+          </button>
+        </div>
+      </div>
+
+      <div class="coupon-list-card">
+        <h3>Available Coupons</h3>
+
+        @if (coupons.length > 0) {
+          <div class="coupon-admin-grid">
+            @for (coupon of coupons; track coupon.code) {
+              <div class="coupon-admin-card">
+
+                <div class="coupon-admin-top">
+                  <div class="coupon-ticket">🎟️</div>
+
+                  <span
+                    class="coupon-status"
+                    [class.inactive]="!coupon.active">
+                    {{ coupon.active ? 'Active' : 'Inactive' }}
+                  </span>
+                </div>
+
+                <h3>{{ coupon.code }}</h3>
+                <p class="coupon-discount">{{ coupon.discount }}% OFF</p>
+
+                <div class="coupon-admin-actions">
+                  <button
+                    type="button"
+                    class="coupon-toggle-btn"
+                    (click)="toggleCoupon(coupon)">
+                    {{ coupon.active ? 'Deactivate' : 'Activate' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="coupon-delete-btn"
+                    (click)="deleteCoupon(coupon)">
+                    Delete
+                  </button>
+                </div>
+
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-admin">
+            <h3>No Coupons Available</h3>
+            <p>Create your first coupon above.</p>
+          </div>
+        }
+      </div>
+
+    </section>
+
+    <!-- OFFERS -->
+
+    <section class="admin-content offer-admin-section" id="offers">
+
+      <div class="section-heading">
+        <div>
+          <h2>🎁 Offers & Banners Management</h2>
+          <p>Create and manage homepage promotional offers.</p>
+        </div>
+      </div>
+
+      <div class="offer-create-card">
+        <h3>✨ Create New Offer</h3>
+
+        <div class="offer-create-form">
+          <div>
+            <label>Offer Title</label>
+            <input
+              type="text"
+              name="newOfferTitle"
+              [(ngModel)]="newOfferTitle"
+              placeholder="Example: Summer Beauty Sale">
+          </div>
+
+          <div>
+            <label>Offer Description</label>
+            <input
+              type="text"
+              name="newOfferSubtitle"
+              [(ngModel)]="newOfferSubtitle"
+              placeholder="Enter offer description">
+          </div>
+
+          <div>
+            <label>Discount Text</label>
+            <input
+              type="text"
+              name="newOfferDiscount"
+              [(ngModel)]="newOfferDiscount"
+              placeholder="Example: 30% OFF">
+          </div>
+
+          <div>
+            <label>Button Text</label>
+            <input
+              type="text"
+              name="newOfferButton"
+              [(ngModel)]="newOfferButton"
+              placeholder="Shop Now">
+          </div>
+
+          <button type="button" (click)="addOffer()">
+            + Create Offer
+          </button>
+        </div>
+      </div>
+
+      <div class="offer-list-card">
+        <h3>Available Offers</h3>
+
+        @if (offers.length > 0) {
+          <div class="offer-admin-grid">
+            @for (offer of offers; track offer.id) {
+              <div class="offer-admin-card">
+
+                <div class="offer-preview">
+                  <span class="offer-preview-icon">🎁</span>
+                  <span class="offer-preview-discount">{{ offer.discount }}</span>
+                  <h3>{{ offer.title }}</h3>
+                  <p>{{ offer.subtitle }}</p>
+                  <span class="offer-preview-button">{{ offer.buttonText }}</span>
+                </div>
+
+                <div class="offer-admin-status">
+                  <span
+                    class="offer-status"
+                    [class.inactive]="!offer.active">
+                    {{ offer.active ? 'Active' : 'Inactive' }}
+                  </span>
+                </div>
+
+                <div class="offer-admin-actions">
+                  <button
+                    type="button"
+                    class="offer-toggle-btn"
+                    (click)="toggleOffer(offer)">
+                    {{ offer.active ? 'Deactivate' : 'Activate' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="offer-delete-btn"
+                    (click)="deleteOffer(offer)">
+                    Delete
+                  </button>
+                </div>
+
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-admin">
+            <h3>No Offers Available</h3>
+            <p>Create your first offer above.</p>
+          </div>
+        }
+      </div>
+
+    </section>
+
+    <!-- RETURNS -->
+
+    <section class="admin-content return-admin-section" id="returns">
+
+      <div class="section-heading">
+        <div>
+          <h2>↩️ Return Requests Management</h2>
+          <p>Review customer return requests and manage refunds.</p>
+        </div>
+
+        <button type="button" (click)="loadReturnRequests()">
+          Refresh Returns
+        </button>
+      </div>
+
+      <div class="return-summary">
+        <div>
+          <span>Pending Requests</span>
+          <h2>{{ getPendingReturns() }}</h2>
+        </div>
+
+        <div>
+          <span>Total Requests</span>
+          <h2>{{ returnRequests.length }}</h2>
+        </div>
+      </div>
+
+      @if (returnRequests.length > 0) {
+        <div class="return-admin-list">
+
+          @for (request of returnRequests; track request.id) {
+            <div class="return-admin-card">
+
+              <div class="return-admin-header">
+                <div>
+                  <h3>Order #{{ request.orderId }}</h3>
+                  <p>{{ request.requestDate }}</p>
+                </div>
+
+                <span
+                  class="return-admin-status"
+                  [class.approved]="request.status === 'Approved' || request.status === 'Refunded'"
+                  [class.rejected]="request.status === 'Rejected'">
+                  {{ request.status }}
+                </span>
+              </div>
+
+              <div class="return-admin-details">
+                <p><strong>Customer:</strong> {{ request.customerName }}</p>
+                <p><strong>Email:</strong> {{ request.email }}</p>
+                <p><strong>Reason:</strong> {{ request.reason }}</p>
+                <p><strong>Refund Amount:</strong> ₹{{ request.refundAmount }}</p>
+              </div>
+
+              <div class="return-admin-actions">
+
+                @if (request.status === 'Pending') {
+                  <button
+                    type="button"
+                    class="return-approve-btn"
+                    (click)="approveReturn(request)">
+                    ✓ Approve Return
+                  </button>
+
+                  <button
+                    type="button"
+                    class="return-reject-btn"
+                    (click)="rejectReturn(request)">
+                    ✕ Reject Return
+                  </button>
+                }
+
+                @if (request.status === 'Approved') {
+                  <button
+                    type="button"
+                    class="return-refund-btn"
+                    (click)="markRefunded(request)">
+                    ₹ Mark as Refunded
+                  </button>
+                }
+
+                @if (request.status === 'Refunded') {
+                  <p class="refund-completed-message">
+                    ✓ Refund marked as completed.
+                  </p>
+                }
+
+                @if (request.status === 'Rejected') {
+                  <p class="refund-rejected-message">
+                    This return request was rejected.
+                  </p>
+                }
+
+              </div>
+
+            </div>
+          }
+
+        </div>
+      } @else {
+        <div class="empty-admin">
+          <div>↩️</div>
+          <h3>No Return Requests</h3>
+          <p>Customer return requests will appear here.</p>
+        </div>
+      }
+
+    </section>
+
+    <!-- ADMIN & WEBSITE SETTINGS -->
+
+    <section class="admin-content settings-section" id="settings">
+
+      <div class="section-heading">
+        <div>
+          <h2>⚙️ Admin & Website Settings</h2>
+          <p>Manage your administrator profile and website contact details.</p>
+        </div>
+      </div>
+
+      <div class="settings-card">
+
+        <div class="settings-card-heading">
+          <span>👤</span>
+          <div>
+            <h3>Admin Profile</h3>
+            <p>Update administrator information.</p>
+          </div>
+        </div>
+
+        <div class="settings-form-grid">
+
+          <div class="settings-field">
+            <label>Admin Name</label>
+            <input
+              type="text"
+              name="adminName"
+              [(ngModel)]="adminName"
+              placeholder="Enter admin name">
+          </div>
+
+          <div class="settings-field">
+            <label>Admin Email</label>
+            <input
+              type="email"
+              name="adminEmail"
+              [(ngModel)]="adminEmail"
+              placeholder="Enter admin email">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="settings-card">
+
+        <div class="settings-card-heading">
+          <span>🌐</span>
+          <div>
+            <h3>Website Information</h3>
+            <p>Update your online store details.</p>
+          </div>
+        </div>
+
+        <div class="settings-form-grid">
+
+          <div class="settings-field">
+            <label>Website Name</label>
+            <input
+              type="text"
+              name="websiteName"
+              [(ngModel)]="websiteName"
+              placeholder="Enter website name">
+          </div>
+
+          <div class="settings-field">
+            <label>Contact Email</label>
+            <input
+              type="email"
+              name="contactEmail"
+              [(ngModel)]="contactEmail"
+              placeholder="Enter contact email">
+          </div>
+
+          <div class="settings-field">
+            <label>Contact Phone Number</label>
+            <input
+              type="tel"
+              name="contactPhone"
+              [(ngModel)]="contactPhone"
+              placeholder="Enter phone number">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="settings-actions">
+
+        <button
+          type="button"
+          class="settings-save-btn"
+          (click)="saveSettings()">
+          💾 Save Settings
+        </button>
+
+        <button
+          type="button"
+          class="settings-reset-btn"
+          (click)="resetSettings()">
+          ↻ Reset Settings
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>

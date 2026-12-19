@@ -1,0 +1,103 @@
+
+<div class="auth-page">
+
+  <div class="auth-card">
+
+    <button class="close-btn" (click)="closeAuth.emit()">✕</button>
+
+    <div class="auth-logo">✿ GlowCare</div>
+
+    <div class="auth-heading">
+      @if (isLogin) {
+        <h2>Welcome Back!</h2>
+        <p>Login to continue your skincare journey.</p>
+      } @else {
+        <h2>Create Account</h2>
+        <p>Join GlowCare and discover your natural glow.</p>
+      }
+    </div>
+
+    <form (ngSubmit)="submitForm()">
+
+      @if (!isLogin) {
+        <label>Full Name</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Enter your full name"
+          required>
+      }
+
+      <label>Email Address</label>
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email"
+        required>
+
+      <label>Password</label>
+      <input
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        placeholder="Enter your password"
+        required>
+
+      @if (!isLogin) {
+        <label>Confirm Password</label>
+        <input
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Confirm your password"
+          required>
+      }
+
+      @if (message) {
+        <div class="message" [class.error]="messageType === 'error'">
+          {{ message }}
+        </div>
+      }
+
+      <button class="submit-btn" type="submit">
+        {{ isLogin ? 'Login to Account' : 'Create My Account' }}
+      </button>
+
+    </form>
+
+    <div class="divider">
+      <span>OR</span>
+    </div>
+
+    <button
+      type="button"
+      class="google-btn"
+      (click)="signInWithGoogle()">
+
+      <img
+        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+        alt="Google">
+
+      Continue with Google
+
+    </button>
+
+    <div class="switch-text">
+      @if (isLogin) {
+        Don't have an account?
+        <button type="button" (click)="switchMode()">Register Now</button>
+      } @else {
+        Already have an account?
+        <button type="button" (click)="switchMode()">Login Here</button>
+      }
+    </div>
+
+    <p class="auth-footer">
+      ✨ Your beauty journey starts with GlowCare.
+    </p>
+
+  </div>
+
+</div>
